@@ -2,107 +2,143 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>7ob</title>
 
 <style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
     body {
-        margin: 0;
         overflow: hidden;
         background: black;
         font-family: Arial, sans-serif;
+        touch-action: manipulation;
     }
+
     canvas {
         display: block;
+        width:100vw !important;
+        height:100vh !important;
     }
-    /* واجهة قفل الشاشة بكلمة المرور */
+
+    /* ================= LOCK SCREEN ================= */
+
     #lock-screen {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(10, 10, 10, 0.95);
+        inset: 0;
+        background: rgba(5,5,5,0.96);
         display: flex;
-        flex-direction: column;
         justify-content: center;
         align-items: center;
         z-index: 9999;
         transition: opacity 0.5s ease;
+        padding:20px;
     }
+
     .login-box {
+        width:100%;
+        max-width:380px;
         background: #111;
-        padding: 30px;
-        border-radius: 15px;
-        box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        padding: 30px 20px;
+        border-radius: 20px;
+        border:1px solid #333;
+        box-shadow: 0 0 30px rgba(255,0,0,0.15);
         text-align: center;
-        border: 1px solid #333;
     }
+
     .login-box h2 {
         color: white;
-        margin-bottom: 20px;
-        font-size: 24px;
-        letter-spacing: 1px;
+        margin-bottom: 22px;
+        font-size: clamp(20px,5vw,28px);
+        font-weight:bold;
     }
+
     .login-box input {
-        width: 80%;
-        padding: 12px;
+        width: 100%;
+        padding: 14px;
         border: 2px solid #444;
-        background: #222;
+        background: #1b1b1b;
         color: white;
-        border-radius: 8px;
+        border-radius: 12px;
         font-size: 18px;
         text-align: center;
         outline: none;
-        transition: border-color 0.3s;
+        transition: 0.3s;
     }
+
     .login-box input:focus {
         border-color: red;
+        box-shadow: 0 0 15px rgba(255,0,0,0.3);
     }
+
     .login-box button {
-        margin-top: 15px;
-        padding: 10px 25px;
+        margin-top: 18px;
+        width:100%;
+        padding: 14px;
         background: red;
         color: white;
         border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        cursor: pointer;
+        border-radius: 12px;
+        font-size: 17px;
         font-weight: bold;
-        transition: background 0.3s, transform 0.1s;
+        cursor: pointer;
+        transition: 0.2s;
     }
+
     .login-box button:active {
-        transform: scale(0.95);
+        transform: scale(0.97);
     }
-    /* رسالة التحذير واهتزاز الصندوق */
+
     #warning-msg {
         color: #ff3333;
-        margin-top: 15px;
+        margin-top: 14px;
         font-weight: bold;
         min-height: 20px;
         visibility: hidden;
+        font-size:15px;
     }
+
     .shake {
         animation: shakeEffect 0.3s ease-in-out;
     }
+
     @keyframes shakeEffect {
-        0%, 100% { transform: translateX(0); }
-        25% { transform: translateX(-8px); }
-        75% { transform: translateX(8px); }
+        0%,100%{ transform: translateX(0); }
+        25%{ transform: translateX(-8px); }
+        75%{ transform: translateX(8px); }
     }
+
 </style>
 </head>
 
 <body>
 
+<!-- ================= LOCK SCREEN ================= -->
+
 <div id="lock-screen">
     <div class="login-box" id="auth-box">
+
         <h2>🔒 Enter Password ,Rahma</h2>
-        <input type="password" id="password-input" placeholder="••••">
+
+        <input
+            type="password"
+            id="password-input"
+            placeholder="••••"
+            autocomplete="off"
+        >
+
         <div id="warning-msg">⚠️ fuck</div>
+
         <button onclick="checkPassword()">Unlock</button>
+
     </div>
 </div>
+
+<!-- ================= MUSIC ================= -->
 
 <audio loop hidden id="music">
     <source src="song.mp3" type="audio/mpeg">
@@ -111,48 +147,65 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
 
 <script>
-// ================= PASSWORD SYSTEM (SILENT ERROR) =================
-const CORRECT_PASSWORD = "17/2/2026"; // يمكنك تعديل الباسورد من هنا 🔐
+
+// ================= PASSWORD SYSTEM =================
+
+const CORRECT_PASSWORD = "17/2/2026";
 
 function checkPassword() {
+
     const input = document.getElementById("password-input").value;
+
     const warning = document.getElementById("warning-msg");
+
     const lockScreen = document.getElementById("lock-screen");
+
     const authBox = document.getElementById("auth-box");
+
     const music = document.getElementById("music");
 
     if (input === CORRECT_PASSWORD) {
-        // الباسورد صحيح
+
         lockScreen.style.opacity = "0";
+
         setTimeout(() => {
             lockScreen.style.display = "none";
         }, 500);
-        
+
         music.muted = false;
-        music.play().catch(err => console.log("Audio blocked:", err));
-        
+
+        music.play().catch(err => console.log(err));
+
         isUnlocked = true;
+
     } else {
-        // الباسورد خطأ (تم حذف دالة الصوت تماماً بناءً على طلبك)
+
         warning.style.visibility = "visible";
-        
-        // إعادة تفعيل حركة الاهتزاز البصري فقط
+
         authBox.classList.remove("shake");
-        void authBox.offsetWidth; // تحديث الـ DOM لتكرار الأنميشن
+
+        void authBox.offsetWidth;
+
         authBox.classList.add("shake");
-        
+
         document.getElementById("password-input").value = "";
     }
 }
 
-// دعم زر Enter
-document.getElementById("password-input").addEventListener("keypress", (e) => {
-    if (e.key === "Enter") checkPassword();
+// ================= ENTER SUPPORT =================
+
+document.getElementById("password-input")
+.addEventListener("keypress",(e)=>{
+
+    if(e.key==="Enter"){
+        checkPassword();
+    }
 });
 
+// ================= THREE JS =================
 
-// ================= THREE.JS SCENE =================
-let isUnlocked = false; 
+let isUnlocked = false;
+
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
@@ -161,142 +214,218 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     3000
 );
+
 camera.position.z = 120;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({
+    antialias:true,
+    alpha:true
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
 document.body.appendChild(renderer.domElement);
 
 // ================= LOVE YOU TEXTURE =================
-function createTexture(text) {
+
+function createTexture(text){
+
     let canvas = document.createElement("canvas");
+
     canvas.width = 256;
     canvas.height = 128;
+
     let ctx = canvas.getContext("2d");
 
     ctx.font = "bold 40px Arial";
+
     ctx.fillStyle = "red";
+
     ctx.shadowColor = "red";
+
     ctx.shadowBlur = 25;
-    ctx.fillText(text, 20, 70);
+
+    ctx.fillText(text,20,70);
 
     return new THREE.CanvasTexture(canvas);
 }
 
-const loveTexture = createTexture("LOVE YOU");
 const loveMaterial = new THREE.SpriteMaterial({
-    map: loveTexture,
-    transparent: true,
-    blending: THREE.AdditiveBlending
+    map:createTexture("LOVE YOU"),
+    transparent:true,
+    blending:THREE.AdditiveBlending
 });
 
 // ================= HEART =================
+
 const heartGroup = new THREE.Group();
 
-for (let t = 0; t < Math.PI * 2; t += 0.05) {
-    let x = 16 * Math.pow(Math.sin(t), 3);
-    let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+for(let t=0; t<Math.PI*2; t+=0.05){
+
+    let x = 16 * Math.pow(Math.sin(t),3);
+
+    let y =
+        13 * Math.cos(t)
+        - 5 * Math.cos(2*t)
+        - 2 * Math.cos(3*t)
+        - Math.cos(4*t);
 
     let sprite = new THREE.Sprite(loveMaterial);
+
     sprite.position.x = x * 5;
+
     sprite.position.y = y * 5;
-    sprite.scale.set(15, 8, 1);
+
+    // حجم مناسب للموبايل
+    sprite.scale.set(13,7,1);
 
     heartGroup.add(sprite);
 }
+
 scene.add(heartGroup);
 
-// ================= DECORATED RAHMA TEXTURE =================
-function createRahmaTexture() {
+// ================= RAHMA TEXT =================
+
+function createRahmaTexture(){
+
     let canvas = document.createElement("canvas");
-    canvas.width = 1024; 
+
+    canvas.width = 1024;
+
     canvas.height = 256;
+
     let ctx = canvas.getContext("2d");
 
-    ctx.font = "italic bold 110px Georgia, serif";
-    ctx.fillStyle = "#ffffff"; 
+    ctx.font = "italic bold 110px Georgia";
+
+    ctx.fillStyle = "#ffffff";
+
     ctx.shadowColor = "#ff0000";
+
     ctx.shadowBlur = 40;
+
     ctx.textAlign = "center";
+
     ctx.textBaseline = "middle";
 
-    ctx.fillText(" Rahma ", 512, 128);
+    ctx.fillText("Rahma",512,128);
 
     return new THREE.CanvasTexture(canvas);
 }
 
 const rahmaMaterial = new THREE.SpriteMaterial({
-    map: createRahmaTexture(),
-    transparent: true
+    map:createRahmaTexture(),
+    transparent:true
 });
 
 const rahmaSprite = new THREE.Sprite(rahmaMaterial);
-rahmaSprite.position.set(0, 0, 0);
-rahmaSprite.scale.set(110, 27, 1);
+
+rahmaSprite.position.set(0,0,0);
+
+// حجم مناسب للموبايل
+rahmaSprite.scale.set(90,22,1);
+
 scene.add(rahmaSprite);
 
 // ================= REALISTIC STARS =================
+
 const starsGeometry = new THREE.BufferGeometry();
+
 const starsCount = 6000;
+
 const positions = [];
+
 const colors = [];
 
-for (let i = 0; i < starsCount; i++) {
+for(let i=0;i<starsCount;i++){
+
     positions.push(
-        (Math.random() - 0.5) * 2000,
-        (Math.random() - 0.5) * 2000,
-        (Math.random() - 0.5) * 2000
+        (Math.random()-0.5)*2000,
+        (Math.random()-0.5)*2000,
+        (Math.random()-0.5)*2000
     );
 
     colors.push(
-        0.8 + Math.random() * 0.2,
-        0.8 + Math.random() * 0.2,
+        0.8 + Math.random()*0.2,
+        0.8 + Math.random()*0.2,
         1
     );
 }
 
-starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-starsGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+starsGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions,3)
+);
+
+starsGeometry.setAttribute(
+    'color',
+    new THREE.Float32BufferAttribute(colors,3)
+);
 
 const starsMaterial = new THREE.PointsMaterial({
-    size: 2,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.9
+
+    size:1.7,
+
+    vertexColors:true,
+
+    transparent:true,
+
+    opacity:0.9
 });
 
-const stars = new THREE.Points(starsGeometry, starsMaterial);
+const stars = new THREE.Points(
+    starsGeometry,
+    starsMaterial
+);
+
 scene.add(stars);
 
 // ================= ANIMATION =================
+
 let clock = new THREE.Clock();
 
-function animate() {
+function animate(){
+
     requestAnimationFrame(animate);
-    
-    if (isUnlocked) {
+
+    if(isUnlocked){
+
         let time = clock.getElapsedTime();
 
         heartGroup.rotation.y += 0.005;
-        
+
         let pulse = 1 + Math.sin(time * 3) * 0.05;
-        rahmaSprite.scale.set(110 * pulse, 27 * pulse, 1);
+
+        rahmaSprite.scale.set(
+            90 * pulse,
+            22 * pulse,
+            1
+        );
 
         stars.rotation.y += 0.0003;
+
         stars.rotation.x += 0.0001;
     }
 
-    renderer.render(scene, camera);
+    renderer.render(scene,camera);
 }
 
 animate();
 
-// ================= RESIZE =================
-window.addEventListener("resize", () => {
+// ================= MOBILE RESIZE FIX =================
+
+window.addEventListener("resize",()=>{
+
     camera.aspect = window.innerWidth / window.innerHeight;
+
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
 });
 
 </script>
